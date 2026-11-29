@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1030">
+<title>تربو مصر | Turbo Masr</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:700;color:#1a1200;background:linear-gradient(#ffd34d,#f5a300);box-shadow:0 3px 0 #9a6500,0 6px 14px #0008}
+.btn:active{transform:translateY(2px)}
+.btn.sec{background:linear-gradient(#3b4470,#272d52);color:#fff;box-shadow:0 3px 0 #11142a,0 6px 14px #0008}
+.btn.dis{opacity:.45}
+#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;gap:8px;z-index:5;pointer-events:none}
+#top>*{pointer-events:auto}
+.chip{background:#0009;border:1px solid #ffffff22;border-radius:20px;padding:6px 12px;font-weight:700;font-size:15px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px calc(env(safe-area-inset-bottom) + 28px);gap:12px;background:linear-gradient(#0000 30%,#0b1030ee 85%);z-index:4;text-align:center}
+#menu h1{margin:0;font-size:38px;line-height:1.1;text-shadow:0 3px 0 #9a6500,0 0 24px #f5a30088;color:#ffd34d}
+#menu p{margin:0 0 8px;color:#cfd6ff;font-size:14px}
+#menu .btn{width:100%;max-width:340px;font-size:20px;padding:15px}
+#garage{position:fixed;left:0;right:0;bottom:0;height:52%;background:#0b1030f2;border-top:2px solid #f5a300;border-radius:20px 20px 0 0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#tabs{display:flex;gap:6px;padding:8px 10px 4px}
+#tabs button{flex:1;padding:9px 4px;border:0;border-radius:10px;background:#252b52;color:#fff;font-weight:700;font-size:14px}
+#tabs button.on{background:#f5a300;color:#1a1200}
+#panel{flex:1;overflow-y:auto;padding:6px 10px 10px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.row{display:flex;align-items:center;gap:8px;background:#1a2045;border-radius:12px;padding:8px 10px;margin:6px 0}
+.row .nm{flex:1;font-size:14px}
+.row .nm b{display:block;font-size:15px}
+.row .nm small{color:#aab3ea}
+.row .btn{padding:9px 10px;font-size:13px;min-width:92px}
+.stat{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}
+.stat span{width:54px;color:#cfd6ff}
+.stat i{flex:1;height:7px;background:#ffffff1a;border-radius:4px;overflow:hidden}
+.stat i u{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#ff5a2b)}
+#stats{padding:4px 12px 2px}
+#revbar{display:flex;gap:8px;padding:6px 10px 2px}
+#revbar .btn{flex:1;font-size:15px;padding:11px 6px}
+.pips{letter-spacing:2px;color:#ffd34d}
+.sw{display:flex;gap:10px;flex-wrap:wrap;padding:10px}
+.sw div{width:42px;height:42px;border-radius:50%;border:3px solid #fff3}
+.sw div.on{border-color:#fff}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#hud .spd{position:absolute;top:calc(env(safe-area-inset-top) + 52px);left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000}
+#spd{font-size:54px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#hud .spd small{display:block;font-size:13px;color:#cfd6ff}
+.bars{position:absolute;top:calc(env(safe-area-inset-top) + 60px);right:10px;width:110px;font-size:11px}
+.bar{height:9px;background:#0008;border-radius:5px;overflow:hidden;margin:3px 0 7px;border:1px solid #fff3}
+.bar u{display:block;height:100%;width:0}
+#rpmf{background:linear-gradient(90deg,#4ade80,#facc15,#ef4444)}
+#boostf{background:#38bdf8}
+#nitrof{background:#c026d3}
+#toast{position:fixed;z-index:9;pointer-events:none;top:36%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#ffd34d;text-shadow:0 3px 10px #000;opacity:0;transition:opacity .25s}
+#ctrl{position:fixed;left:0;right:0;bottom:0;height:46%;z-index:4;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)}
+#ctrl .pad{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;background:#ffffff1f;border:2px solid #ffffff55;backdrop-filter:blur(3px)}
+#ctrl .pad.on{background:#ffd34dcc;color:#000}
+#bL{left:12px;bottom:26px;width:84px;height:84px;font-size:34px}
+#bR{left:108px;bottom:26px;width:84px;height:84px;font-size:34px}
+#bG{right:14px;bottom:30px;width:112px;height:112px;font-size:18px;background:#22c55e55}
+#bB{right:136px;bottom:26px;width:72px;height:72px;font-size:14px;background:#ef444455}
+#bN{right:26px;bottom:156px;width:80px;height:80px;font-size:15px;background:#c026d355}
+#exit{position:fixed;z-index:6}
+#res{position:fixed;inset:0;z-index:7;background:#000b;display:flex;align-items:center;justify-content:center}
+#res div{background:#141a40;border:2px solid #f5a300;border-radius:18px;padding:22px;text-align:center;width:min(86vw,340px)}
+#res h2{margin:0 0 10px;color:#ffd34d}
+#res p{margin:6px 0;font-size:17px}
+#res .btn{margin:8px 4px 0}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="top">
+  <div class="chip">🪙 <span id="coins">0</span></div>
+  <div class="chip" id="carname"></div>
+  <button class="btn sec hidden" id="exit" style="position:static;padding:7px 12px;font-size:14px">خروج ✕</button>
+</div>
+
+<div id="menu">
+  <img src="4-logo.png" style="width:110px;border-radius:30px;box-shadow:0 0 30px #f5a30088"><h1>تربو مصر</h1>
+  <p>اشتري عربية، فكّها وركّبها، وسمّع الموتور والتيربو بصوتك</p>
+  <button class="btn" id="mDrive">🚗 سوق على الدائري</button>
+  <button class="btn sec" id="mGarage">🔧 الورشة</button>
+</div>
+
+<div id="garage" class="hidden">
+  <div id="tabs"><button data-t="cars" class="on">العربيات</button><button data-t="mods">التعديلات</button><button data-t="paint">الدهان</button></div>
+  <div id="stats"></div>
+  <div id="revbar"><button class="btn sec" id="rev">🔊 دوس بنزين (اسمع الموتور)</button><button class="btn" id="gDrive">سوق ▶</button></div>
+  <div id="panel"></div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="spd"><div id="spd">0</div><small>كم/س &nbsp; <b id="gear">1</b> :الغيار</small></div>
+  <div class="bars">
+    <div>RPM</div><div class="bar"><u id="rpmf"></u></div>
+    <div>تيربو</div><div class="bar"><u id="boostf"></u></div>
+    <div>نيتروز</div><div class="bar"><u id="nitrof"></u></div>
+    <div id="dist">0 م</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="ctrl" class="hidden">
+  <div class="pad" id="bL">◀</div><div class="pad" id="bR">▶</div>
+  <div class="pad" id="bB">فرامل</div><div class="pad" id="bG">بنزين</div><div class="pad" id="bN">نيتروز</div>
+</div>
+<div id="res" class="hidden"><div></div></div>
+
+<script src="3-three.min.js"></script>
+<script src="6-game.js"></script>
+</body>
+</html>
